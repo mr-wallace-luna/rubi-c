@@ -1,0 +1,32 @@
+# Política de Seguridad de Rubic-A
+
+Rubic-A está actualmente en fase **v1.0-alpha** 
+---
+
+## Limitaciones conocidas y restricciones de diseño (v1.0-alpha)
+
+Estas son limitaciones **reales y documentadas** del diseño actual. No son fallos ocultos; están declaradas para que cualquier usuario o auditor las conozca antes de usar el software.
+
+### 1. `obfuscate_name`: truncado a 251 caracteres (pérdida de nombre original)
+- En `name_obfus.cpp` si el nombre ofuscado en Base64 supera 251 caracteres, se recorta con `base64_name.resize(251)`.
+- nombres de archivo extremadamente largos pierden datos al ofuscarse
+- No es crítico para nombres normales, pero es una limitación real de formato en 
+
+### 2. Atadura al dispositivo `machine-id` / `hostname`: un solo dispositivo
+- La derivación de claves de sistema `Crypto::get_system_key`combina `hostname`, `machine-id`
+- Consecuencia: **los baúles/credenciales de usuario y claves ligadas al sistema están atados a ese equipo/instalación**. Si mueves los archivos a otro dispositivo, clonas la VM, cambias el `hostname` o regeneras `/etc/machine-id`, el descifrado fallará.
+- Uso previsto actual: **descifrar en el mismo dispositivo donde se creó**, salvo que se migre explícitamente el entorno.
+- `NameKeyMgr` también usa un binding de sistema (`RUBIC_CIPHER_SECURE_V2_` + `uid` vía PBKDF2).
+
+### 3. `KMACProc`: cadena de fallback sin ID de algoritmo en cabecera
+- `KMACProc` intenta `KMAC-256(512)`, luego `HMAC(SHA-3(512))` y por último `HMAC(SHA-512)`.
+- `EncUnitHdr` **no guarda qué algoritmo MAC se usó**.
+- Riesgo: si un disco se cifra en un entorno con KMAC y se intenta verificar en otro entorno donde Botan cae al fallback HMAC, `verify()` puede fallar aunque la clave maestra sea correcta.
+- plan para futuro es eliminar las demas y unicamente manteniendo KMAC como unica manera 
+
+### 4. Archivos `.tmp` durante el descifrado
+- Al descifrar archivos/directorios se escribe un `.tmp` en el mismo directorio antes del `rename()` atómico.
+- En caso de fallo controlado se elimina; si el proceso muere abruptamente (corte de luz/kill -9), puede quedar un `.tmp` con texto plano en disco.
+- Mitigación: borrar manualmente restos `.tmp` y asegurarse de que el directorio tenga permisos restrictivos.
+
+### 6. Sin tests automatizados ni CI todavía
