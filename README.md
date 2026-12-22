@@ -12,6 +12,6 @@
   <img src="https://img.shields.io/badge/platform-Linux-lightgrey.svg" alt="Linux">
 </p>
 
-**Rubic** es una app de cifrado para entornos Linux. Combina cifrado de dispositivos completos, cifrado de archivos con cifrado de nombres, gestión de claves en baúl y compartición P2P con criptografía post-cuántica Kyber
+**Rubic** is an encryption app for Linux environments. It combines full-disk encryption, file encryption (including filename encryption), vault-based key management, and P2P sharing, utilizing the post-quantum cryptographic algorithm Kyber.
 
-> **Aviso importante** Rubic-A se encuentra en fase **v1.0-alpha**. El software no ha sido auditado externamente y puede contener errores y no se recomienda en datos criticos Consulta [SECURITY.md](SECURITY.md) para todas las limitaciones conocidas.
+> **Important Notice:** Rubic-A is currently in the **v1.0-alpha** phase. The software has not undergone an external audit and may contain bugs; it is not recommended for use with critical data. Please refer to [SECURITY.md](SECURITY.md) for a list of all known limitations.
