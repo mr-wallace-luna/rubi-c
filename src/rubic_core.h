@@ -11,7 +11,6 @@
 #include <unistd.h>
 #include <ctime>
 
-// Botan 3
 #include <botan/pwdhash.h>
 #include <botan/base64.h>
 #include <botan/hex.h>
@@ -35,17 +34,11 @@ constexpr size_t ARGON2_ITERATIONS = 4;
 constexpr size_t ARGON2_PARALLELISM = 4;
 constexpr int MASTER_KEY_SIZE = 32;
 
-// ==========================================
-// CRASH HANDLER
-// ==========================================
 class CrashHnd {
   public:
     static void setup();
 };
 
-// ==========================================
-// LIMPIEZA DE MEMORIA (Templates se quedan en .h)
-// ==========================================
 inline void secure_z(void* ptr, size_t len) {
   if (ptr && len > 0) {
     volatile unsigned char* p = static_cast<volatile unsigned char*>(ptr);
@@ -78,9 +71,6 @@ template <typename T> inline bool secure_compare(const T& a, const T& b) {
       a.size() * sizeof(typename T::value_type));
 }
 
-// ==========================================
-// UTILIDADES
-// ==========================================
 namespace XDG {
     string get_xdg_data_home();
     string get_xdg_config_home();
@@ -105,18 +95,23 @@ namespace Crypto {
     string b64enc(const uint8_t* data, size_t len);
     Botan::secure_vector<uint8_t> b64dec(const string& s);
     string hex(const uint8_t* data, size_t len);
+
     Botan::secure_vector<uint8_t> argon2(
       const Botan::secure_vector<uint8_t>& pass,
       const Botan::secure_vector<uint8_t>& salt, size_t out_len = KEY_SIZE);
+
     Botan::secure_vector<uint8_t> combine_keys_hmac(
       const Botan::secure_vector<uint8_t>& master_key,
       const Botan::secure_vector<uint8_t>& system_key);
+
     Botan::secure_vector<uint8_t> get_system_key(
       const string& context = "");
+
     Botan::secure_vector<uint8_t> aes_gcm_enc(
       const Botan::secure_vector<uint8_t>& plain,
       const Botan::secure_vector<uint8_t>& key,
       const Botan::secure_vector<uint8_t>& system_key = {});
+
     Botan::secure_vector<uint8_t> aes_gcm_dec(
       const Botan::secure_vector<uint8_t>& encrypted,
       const Botan::secure_vector<uint8_t>& key,
@@ -124,9 +119,6 @@ namespace Crypto {
     Botan::secure_vector<uint8_t> gen_master_key();
 }
 
-// ==========================================
-// DILITHIUM & USUARIOS
-// ==========================================
 class DiliID {
   private:
     unique_ptr<Botan::Private_Key> priv_key;
@@ -141,6 +133,7 @@ class DiliID {
     bool generate();
     bool loadFromPubKey(const vector<uint8_t>& pub_data);
     bool verify(const vector<uint8_t>& data, const vector<uint8_t>& sig);
+
     const vector<uint8_t>& getPubKey()const { return pub_key_enc; }
     string getFprint() const { return fprint; }
     bool isInit() const { return init; }
@@ -152,12 +145,15 @@ struct UserRec {
     Botan::secure_vector<uint8_t> pwd_hash;
     Botan::secure_vector<uint8_t> salt;
     Botan::secure_vector<uint8_t> enc_name;
+
     time_t created = 0;
     time_t last_login = 0;
+
     string algo = "ARGON2";
     int version = 5;
     bool has_id = false;
     vector<uint8_t> id_pub_key;
+
     Botan::secure_vector<uint8_t> id_priv_key;
     string id_fprint;
     string preferred_lang = "es";
@@ -172,9 +168,11 @@ class UserMgr {
     struct AuthResult { 
       bool ok = false; std::string error; 
       bool throttled = false; int seconds_left = 0; std::string preferred_lang; };
+
     struct RegisterResult {
       bool ok = false; std::string error;
       bool id_generated = false; std::string id_fingerprint; std::string preferred_lang; };
+
     struct UserInfo { std::string username; std::string algo; time_t created = 0; time_t last_login = 0;
       bool has_id = false; std::string id_fprint; };
 
@@ -184,6 +182,7 @@ class UserMgr {
     string cur_user_hash;
     Botan::secure_vector<uint8_t> mast_pwd;
     Botan::secure_vector<uint8_t> mast_key;
+    
     string mast_key_path;
     bool auth = false;
     bool modules_init = false;
@@ -204,7 +203,6 @@ class UserMgr {
         void rec_success(const string& u) { attempts.erase(u); }
     } throttle;
 
-    // --- Funciones de I/O (Implementadas en src/core/read/read-core.cpp) ---
     void ensure_dirs();
     void init_master_key();
     string hash_user(const string& u);
@@ -221,7 +219,6 @@ class UserMgr {
       const string& username, 
       const UserRec& rec);
 
-    // --- Funciones de Lógica (Implementadas en src/core/rubic_core.cpp) ---
     void cleanup_modules();
     void init_modules();
 
@@ -251,4 +248,4 @@ class UserMgr {
     UnitEncryptor* getUnitEncryptor() { return unit_enc.get(); }
 };
 
-#endif // RUBIC_CORE_H
+#endif 
