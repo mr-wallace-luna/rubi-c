@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="assets/Rubick.png" alt="RUBI-C Logo" width="160">
+  <img src="assets/Rubik.png" alt="RUBI-C Logo" width="160">
 </p>
 
 <h1 align="center">RUBI-C</h1>
