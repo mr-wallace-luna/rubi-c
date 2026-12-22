@@ -1,8 +1,9 @@
+
 <p align="center">
-  <img src="logo.png" alt="Rubic-A Logo" width="160">
+  <img src="assets/rubick.png" alt="RUBI-C Logo" width="160">
 </p>
 
-<h1 align="center">Rubic-A</h1>
+<h1 align="center">RUBI-C</h1>
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="GPLv3">
@@ -10,3 +11,4 @@
   <img src="https://img.shields.io/badge/status-v1.0--alpha-orange.svg" alt="v1.0-alpha">
   <img src="https://img.shields.io/badge/platform-Linux-lightgrey.svg" alt="Linux">
 </p>
+```
