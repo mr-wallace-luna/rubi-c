@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=RUBIC-A
+Comment=Encrypted system tool
+Exec=RUBIC-A
+Icon=rubic-a
+Terminal=true
+Type=Application
+Categories=Utility;
