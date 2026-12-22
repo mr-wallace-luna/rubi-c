@@ -1,32 +1,31 @@
-# Política de Seguridad de Rubic-A
+# Rubic-A Security Policy
 
-Rubic-A está actualmente en fase **v1.0-alpha** 
+Rubic-A is currently in the **v1.0-alpha** phase.
 ---
 
-## Limitaciones conocidas y restricciones de diseño (v1.0-alpha)
+## Known Limitations and Design Restrictions (v1.0-alpha)
 
-Estas son limitaciones **reales y documentadas** del diseño actual. No son fallos ocultos; están declaradas para que cualquier usuario o auditor las conozca antes de usar el software.
+These are **actual, documented** limitations of the current design. They are not hidden flaws; they are explicitly stated so that any user or auditor is aware of them before using the software.
 
-### 1. `obfuscate_name`:  pérdida de nombre original si son largos 
-- En `name_obfus.cpp` si el nombre ofuscado en Base64 supera 251 caracteres, se recorta con `base64_name.resize(251)`.
-- nombres de archivo extremadamente largos pierden datos al ofuscarse
-- No es crítico para nombres normales, pero es una limitación real de formato en 
+### 1. `obfuscate_name`: Loss of original name for long inputs
+- In `name_obfus.cpp`, if the Base64-obfuscated name exceeds 251 characters, it is truncated using `base64_name.resize(251)`.
+- Extremely long filenames will lose data during the obfuscation process.
+- While not critical for standard filenames, this is a genuine format limitation.
 
-### 2. Atadura al dispositivo `machine-id` / `hostname`: un solo dispositivo
-- La derivación de claves de sistema `Crypto::get_system_key`combina `hostname`, `machine-id`
-- Consecuencia: **las credenciales de usuario y claves ligadas al sistema están atados a ese equipo/instalación**. Si mueves los archivos a otro dispositivo, clonas la VM, cambias el `hostname` o regeneras `/etc/machine-id`, el descifrado fallará.
-- Uso previsto actual: **descifrar en el mismo dispositivo donde se creó**, salvo que se migre explícitamente el entorno.
-- `NameKeyMgr` también usa un binding de sistema (`RUBIC_CIPHER_SECURE_V2_` + `uid` vía PBKDF2).
+### 2. Device Binding (`machine-id` / `hostname`): Single-device constraint
+- The system key derivation function `Crypto::get_system_key` combines the `hostname` and `machine-id`.
+- Consequence: **User credentials and system-bound keys are tied to that specific machine/installation.** If you move the files to another device, clone the VM, change the `hostname`, or regenerate `/etc/machine-id`, decryption will fail.
+- Intended use: **Decryption must occur on the same device where the data was created**, unless the environment is explicitly migrated.
+- `NameKeyMgr` also employs system binding (`RUBIC_CIPHER_SECURE_V2_` + `uid` via PBKDF2).
 
-### 3. `KMACProc`: cadena de fallback sin ID de algoritmo en cabecera
-- `KMACProc` intenta `KMAC-256(512)`, luego `HMAC(SHA-3(512))` y por último `HMAC(SHA-512)`.
-- `EncUnitHdr` **no guarda qué algoritmo MAC se usó**.
-- Riesgo: si un disco se cifra en un entorno con KMAC y se intenta verificar en otro entorno donde Botan cae al fallback HMAC, `verify()` puede fallar aunque la clave maestra sea correcta.
-- plan para futuro es eliminar las demas y unicamente manteniendo KMAC como unica manera 
+### 3. `KMACProc`: Fallback chain without algorithm ID in the header
+- `KMACProc` attempts the following sequence: `KMAC-256(512)`, followed by `HMAC(SHA-3(512))`, and finally `HMAC(SHA-512)`. - `EncUnitHdr` **does not store which MAC algorithm was used**.
+- Risk: If a disk is encrypted in an environment using KMAC and an attempt is made to verify it in another environment where Botan falls back to HMAC, `verify()` may fail, even if the master key is correct.
+- Future plan: Remove the other options, keeping only KMAC as the sole method.
 
-### 4. Archivos `.tmp` durante el descifrado
-- Al descifrar archivos/directorios se escribe un `.tmp` en el mismo directorio antes del `rename()` atómico.
-- En caso de fallo controlado se elimina; si el proceso muere abruptamente (corte de luz/kill -9), puede quedar un `.tmp` con texto plano en disco.
-- Mitigación: borrar manualmente restos `.tmp` y asegurarse de que el directorio tenga permisos restrictivos.
+### 4. `.tmp` files during decryption
+- When decrypting files/directories, a `.tmp` file is written to the same directory before an atomic `rename()` operation.
+- In the event of a controlled failure, this file is deleted; however, if the process terminates abruptly (e.g., due to a power outage or a `kill -9` command), a `.tmp` file containing plaintext may remain on the disk.
+- Mitigation: Manually delete any leftover `.tmp` files and ensure the directory has restrictive permissions.
 
-### 6. Sin tests automatizados ni CI todavía
+### 6. No automated tests or CI in place yet
